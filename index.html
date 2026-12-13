@@ -1,0 +1,1071 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نبض نت — NabdNet | نظام ذكي لمراقبة شبكات المستشفيات</title>
+<style>
+:root{
+  --teal-950:#062a31; --teal-900:#08333c; --teal-800:#0b4f5c; --teal-700:#0f6e7e;
+  --teal-600:#12808f; --teal-500:#12a594; --teal-050:#eef7f7;
+  --slate-900:#1b2733; --slate-700:#3d5160; --slate-500:#647d8b; --slate-300:#b9cdd3;
+  --line:#d9e3e7; --bg:#eef2f4; --card:#ffffff;
+  --alert:#c62828; --alert-bg:#fdeeee; --warn:#c97a12; --ok:#12805f;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--slate-900); line-height:1.8;
+  font-family:"Segoe UI","Noto Naskh Arabic","Noto Sans Arabic","Dubai",Tahoma,"Geeza Pro",Arial,sans-serif;
+  font-size:16px;
+}
+h1,h2,h3,h4{margin:0; line-height:1.45; font-weight:700}
+p{margin:0}
+.wrap{max-width:1160px; margin:0 auto; padding:0 18px}
+.mono{font-family:ui-monospace,SFMono-Regular,"DejaVu Sans Mono",Consolas,monospace; direction:ltr; unicode-bidi:isolate}
+
+/* ---------- header ---------- */
+header.top{
+  background:linear-gradient(135deg,var(--teal-950) 0%,var(--teal-800) 52%,var(--teal-600) 100%);
+  color:#fff; padding:30px 0 26px; border-bottom:4px solid var(--teal-500);
+  position:relative; overflow:hidden;
+}
+header.top::after{
+  content:""; position:absolute; inset:0;
+  background:radial-gradient(circle at 85% 15%,rgba(18,165,148,.28),transparent 55%);
+  pointer-events:none;
+}
+.head-in{position:relative; z-index:1}
+.brandline{display:flex; align-items:center; gap:14px; flex-wrap:wrap}
+.mark{flex:0 0 auto; width:52px; height:52px; border-radius:13px; background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.28); display:grid; place-items:center}
+.mark svg{display:block}
+h1{font-size:clamp(1.6rem,4.6vw,2.5rem); letter-spacing:.2px}
+h1 .en{font-size:.52em; font-weight:600; opacity:.82; letter-spacing:1px; direction:ltr; display:inline-block; margin-inline-start:8px}
+.subline{margin-top:10px; font-size:clamp(.95rem,2.4vw,1.08rem); color:#d6eff0; max-width:62ch}
+.meta{margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; font-size:.78rem}
+.chip{background:rgba(255,255,255,.12); border:1px solid rgba(255,255,255,.22); border-radius:999px; padding:4px 12px; color:#e8f7f7}
+
+/* ---------- sections ---------- */
+section{margin:26px 0}
+.sec-head{display:flex; align-items:center; gap:11px; margin-bottom:13px}
+.sec-num{flex:0 0 auto; width:31px; height:31px; border-radius:9px; background:var(--teal-700);
+  color:#fff; display:grid; place-items:center; font-size:.9rem; font-weight:700}
+.sec-head h2{font-size:clamp(1.1rem,2.7vw,1.42rem); color:var(--teal-800)}
+.card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px 18px;
+  box-shadow:0 1px 2px rgba(10,40,50,.05)}
+.card + .card{margin-top:12px}
+.grid{display:grid; gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+.lbl{display:block; font-size:.76rem; font-weight:700; letter-spacing:.3px; color:var(--teal-700); margin-bottom:6px}
+.lead{font-size:1.02rem; color:var(--slate-700)}
+.small{font-size:.86rem; color:var(--slate-500)}
+
+/* SDG */
+.sdg{border-right:4px solid var(--teal-500); padding:13px 15px; background:#fff; border-radius:12px;
+  border-top:1px solid var(--line); border-left:1px solid var(--line); border-bottom:1px solid var(--line)}
+.sdg b{display:block; color:var(--teal-800); font-size:.98rem; margin-bottom:4px}
+.sdg span{font-size:.9rem; color:var(--slate-700)}
+
+/* quotes */
+.quote{background:var(--teal-050); border-right:4px solid var(--teal-700); border-radius:10px; padding:12px 15px}
+.quote p{font-size:.97rem; color:var(--slate-900)}
+.hmw{background:#f8f5ec; border-right:4px solid #c9a227}
+.needs{counter-reset:n; list-style:none; padding:0; margin:0; display:grid; gap:9px}
+.needs li{counter-increment:n; position:relative; padding-right:34px; font-size:.95rem; color:var(--slate-700)}
+.needs li::before{content:counter(n); position:absolute; right:0; top:2px; width:23px; height:23px; border-radius:7px;
+  background:var(--teal-050); color:var(--teal-700); font-size:.78rem; font-weight:700; display:grid; place-items:center;
+  border:1px solid #cfe4e4}
+
+/* workflow */
+ol.flow{list-style:none; margin:0; padding:0; display:flex; flex-wrap:wrap; gap:8px}
+ol.flow li{display:flex; align-items:center; gap:7px; background:#fff; border:1px solid var(--line);
+  border-radius:999px; padding:6px 12px 6px 8px; font-size:.86rem; color:var(--slate-700); white-space:nowrap}
+ol.flow li .n{width:20px; height:20px; border-radius:50%; background:var(--teal-700); color:#fff;
+  font-size:.72rem; font-weight:700; display:grid; place-items:center; flex:0 0 auto}
+ol.flow li.approve{border-color:var(--teal-500); background:var(--teal-050); color:var(--teal-800); font-weight:700}
+ol.flow li.approve .n{background:var(--teal-500)}
+
+/* table */
+.tbl-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch; border-radius:12px; border:1px solid var(--line)}
+table{border-collapse:collapse; width:100%; font-size:.92rem; background:#fff}
+th,td{text-align:right; padding:9px 11px; border-bottom:1px solid #e6eef0}
+thead th{background:var(--teal-800); color:#fff; font-size:.82rem; font-weight:700; letter-spacing:.2px; white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:nth-child(even){background:#f7fafb}
+td.vlan{font-weight:700; color:var(--teal-800); width:70px}
+td.sub{direction:ltr; text-align:right; color:var(--slate-700); font-size:.86rem;
+  font-family:ui-monospace,SFMono-Regular,"DejaVu Sans Mono",Consolas,monospace}
+td .en{display:block; font-size:.7rem; color:var(--slate-500); direction:ltr; text-align:right; font-weight:400}
+tr.hit td{background:#fdf0f0}
+tr.hit td.vlan{color:var(--alert)}
+
+/* upgrades */
+.upg{position:relative; padding:16px 16px 14px; background:#fff; border:1px solid var(--line); border-radius:14px}
+.upg::before{content:""; position:absolute; inset-inline:0; top:0; height:3px; border-radius:14px 14px 0 0;
+  background:linear-gradient(90deg,var(--teal-500),var(--teal-700))}
+.upg h3{font-size:.98rem; color:var(--teal-800); margin-bottom:6px}
+.upg p{font-size:.88rem; color:var(--slate-700)}
+.upg .tagline{display:inline-block; margin-bottom:8px; font-size:.69rem; font-weight:700; color:var(--teal-600);
+  background:var(--teal-050); border-radius:6px; padding:2px 8px}
+
+/* users */
+.user h3{font-size:.97rem; color:var(--teal-800); margin-bottom:5px}
+.user p{font-size:.87rem; color:var(--slate-700)}
+.badge-ind{display:inline-block; font-size:.67rem; color:#7a6410; background:#fdf6dd; border:1px solid #efe0ae;
+  border-radius:5px; padding:1px 7px; margin-inline-start:6px; vertical-align:middle}
+
+/* ---------- simulation ---------- */
+.sim{background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px; box-shadow:0 2px 10px rgba(10,40,50,.06)}
+.sim-bar{display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:12px}
+.sim-actions{display:flex; gap:8px; flex-wrap:wrap; align-items:center}
+.state-chip{display:inline-flex; align-items:center; gap:7px; font-size:.83rem; font-weight:700;
+  border-radius:999px; padding:5px 12px; background:var(--teal-050); color:var(--teal-800); border:1px solid #cfe4e4;
+  transition:all .3s}
+.state-chip .dot{width:9px; height:9px; border-radius:50%; background:var(--ok); flex:0 0 auto}
+.state-chip.warn{background:#fdf6e8; border-color:#eedcb8; color:#8a5a08}
+.state-chip.warn .dot{background:var(--warn)}
+.state-chip.bad{background:var(--alert-bg); border-color:#f0c9c9; color:var(--alert)}
+.state-chip.bad .dot{background:var(--alert); animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.2}}
+.gauge{display:flex; align-items:center; gap:12px; min-width:200px}
+.gauge .num{font-size:2.05rem; font-weight:800; color:var(--teal-800); line-height:1; direction:ltr;
+  font-variant-numeric:tabular-nums; min-width:2.9ch; text-align:center; transition:color .3s}
+.gauge .num.bad{color:var(--alert)} .gauge .num.warn{color:var(--warn)}
+.gauge .cap{font-size:.73rem; color:var(--slate-500); line-height:1.45}
+.hbar{height:9px; background:#e7eef0; border-radius:999px; overflow:hidden; margin-top:8px}
+.hbar i{display:block; height:100%; width:96%; border-radius:999px;
+  background:linear-gradient(90deg,var(--teal-500),var(--teal-700)); transition:width .8s ease, background .4s}
+.hbar i.warn{background:linear-gradient(90deg,#e0a92a,#c97a12)}
+.hbar i.bad{background:linear-gradient(90deg,#e57373,var(--alert))}
+.btn{border:0; border-radius:11px; padding:11px 20px; font-family:inherit; font-size:.95rem; font-weight:700;
+  cursor:pointer; transition:transform .12s, box-shadow .2s, opacity .2s}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--teal-700); color:#fff; box-shadow:0 3px 10px rgba(15,110,126,.28)}
+.btn-primary:hover{background:var(--teal-800)}
+.btn-approve{background:var(--teal-500); color:#04302c; box-shadow:0 3px 12px rgba(18,165,148,.35)}
+.btn-approve:hover{background:#0fa090}
+.btn-ghost{background:#fff; color:var(--teal-800); border:1px solid var(--slate-300)}
+.btn:disabled{opacity:.4; cursor:not-allowed; box-shadow:none}
+.btn.attn{animation:attn 1.7s infinite}
+@keyframes attn{0%,100%{box-shadow:0 0 0 0 rgba(18,165,148,.55)}55%{box-shadow:0 0 0 10px rgba(18,165,148,0)}}
+.sim-grid{display:grid; grid-template-columns:1.3fr 1fr; gap:14px; align-items:start}
+@media(max-width:860px){.sim-grid{grid-template-columns:1fr}}
+.topology{background:linear-gradient(180deg,#f8fbfc,#edf4f5); border:1px solid var(--line); border-radius:12px; padding:6px}
+.topology svg{display:block; width:100%; height:auto}
+.topo-hint{display:none; font-size:.74rem; color:var(--slate-500); margin:4px 2px 0}
+.node rect{fill:#fff; stroke:var(--slate-300); stroke-width:1.5; transition:fill .45s, stroke .45s}
+.node text{font-size:12.5px; fill:#123138; font-weight:600}
+.node .sub{font-size:9.5px; fill:#6b8592; font-weight:400; unicode-bidi:plaintext; direction:ltr}
+.node.warn rect{stroke:#d99a2b; fill:#fdf8ee}
+.node.bad rect{stroke:var(--alert); fill:#fdf0f0; stroke-width:2.2; animation:pulse 1.3s infinite}
+@keyframes pulse{50%{stroke-opacity:.25}}
+.node.ghost rect{stroke:var(--alert); stroke-dasharray:5 4; fill:#fdf0f0}
+.node.ghost text{fill:var(--alert)}
+.core rect{fill:var(--teal-800); stroke:var(--teal-900)}
+.core text{fill:#fff; font-size:13px}
+.core .sub{fill:#bfe3e6}
+.link{stroke:#cfdee2; stroke-width:1.3; fill:none; transition:stroke .45s}
+.link.hot{stroke:var(--alert); stroke-width:2.4; stroke-dasharray:7 5; animation:dash 1s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-24}}
+.link.cool{stroke:var(--teal-500); stroke-width:2.2}
+.log-panel{display:flex; flex-direction:column; gap:8px}
+.log-head{display:flex; justify-content:space-between; align-items:center; font-size:.79rem; color:var(--slate-500)}
+.log-head b{color:var(--teal-800)}
+.log{background:#0a2028; border-radius:12px; padding:10px 12px; height:250px; overflow-y:auto;
+  font-size:.81rem; line-height:1.6; color:#cfe9e6; scroll-behavior:smooth}
+.log .row{display:flex; gap:8px; padding:4px 0; border-bottom:1px solid rgba(255,255,255,.06); animation:in .35s ease}
+@keyframes in{from{opacity:0; transform:translateY(-4px)}to{opacity:1; transform:none}}
+.log .t{color:#4fc3b4; flex:0 0 auto; font-size:.75rem; font-variant-numeric:tabular-nums; direction:ltr; padding-top:2px}
+.log .ok{color:#7ee0c2} .log .warn{color:#f5c56b} .log .bad{color:#ff9a8f} .log .muted{color:#93acb3}
+.alertbox{background:var(--alert-bg); border:1px solid #f0c9c9; border-right:4px solid var(--alert);
+  border-radius:10px; padding:10px 13px; color:#8e1f1f; font-size:.89rem; font-weight:700;
+  display:none; align-items:center; gap:8px; margin-bottom:10px}
+.alertbox.show{display:flex; animation:in .4s ease}
+.panel{display:none; border:1px solid var(--line); border-radius:12px; padding:11px 13px; background:#fbfdfd; margin-top:9px}
+.panel.show{display:block; animation:in .4s ease}
+.panel h4{font-size:.85rem; color:var(--teal-700); margin-bottom:4px; letter-spacing:.2px}
+.panel p{font-size:.87rem; color:var(--slate-700)}
+.panel .reason{margin-top:7px; font-size:.82rem; color:var(--slate-500); border-top:1px dashed var(--line); padding-top:6px}
+.panel.bad-p{border-color:#f0c9c9; background:#fffafa}
+.panel.bad-p h4{color:var(--alert)}
+.steps{display:flex; flex-wrap:wrap; gap:6px; margin-top:10px}
+.step{font-size:.71rem; padding:3px 9px; border-radius:999px; background:#eef3f5; color:#7b909b; transition:all .3s}
+.step.on{background:var(--teal-050); color:var(--teal-800); font-weight:700}
+.step.done{background:#e3f4ee; color:var(--ok); font-weight:700}
+.audit{margin-top:10px; font-size:.8rem; color:var(--slate-500); border-top:1px dashed var(--line); padding-top:8px; display:none}
+.audit.show{display:block}
+.audit b{color:var(--teal-800)}
+
+/* data placeholder */
+.ph{background:#fff; border:1px dashed #a9c6cc; border-radius:12px; padding:12px 14px}
+.ph .k{font-size:.78rem; font-weight:700; color:var(--teal-700); margin-bottom:5px}
+.ph .v{min-height:34px; border-bottom:1px dotted #c8dbe0; color:#a7bcc4; font-size:.86rem}
+
+/* footer */
+footer.bot{background:var(--teal-950); color:#cfe3e4; margin-top:34px; padding:22px 0; font-size:.86rem}
+footer.bot .wrap{display:flex; flex-wrap:wrap; gap:14px; justify-content:space-between; align-items:flex-end}
+footer.bot .fill{display:inline-block; min-width:150px; border-bottom:1px dashed #4f7a80; height:1.5em}
+footer.bot .small{color:#8fb0b3; font-size:.78rem}
+
+@media(max-width:640px){
+  .node text{font-size:17px}
+  .node .sub{font-size:13px}
+  .core text{font-size:17px}
+  .core .sub{font-size:11px}
+  .node.ghost text{font-size:15px}
+}
+@media(max-width:560px){
+  body{font-size:15px}
+  .wrap{padding:0 13px}
+  .card{padding:14px}
+  .sim{padding:12px}
+  .gauge .num{font-size:1.8rem}
+  .log{height:180px}
+  ol.flow li{font-size:.8rem; padding:5px 10px 5px 6px}
+}
+@media print{
+  body{background:#fff}
+  .sim-actions{display:none}
+}
+
+/* ---------- v2: nav, hero score, metrics, bands, team ---------- */
+nav.topnav{position:sticky; top:0; z-index:60; background:rgba(6,42,49,.97);
+  border-bottom:1px solid rgba(255,255,255,.1); box-shadow:0 1px 6px rgba(0,0,0,.12)}
+nav.topnav .navin{max-width:1160px; margin:0 auto; padding:0 18px; display:flex; align-items:center; gap:16px}
+nav.topnav .brand{color:#fff; font-weight:800; font-size:.95rem; padding:11px 0; white-space:nowrap; letter-spacing:.2px}
+nav.topnav .brand span{color:#7ee0c2; font-size:.78rem; font-weight:600; margin-inline-start:6px; direction:ltr}
+nav.topnav ul{list-style:none; margin:0; padding:0; display:flex; gap:2px; overflow-x:auto; -webkit-overflow-scrolling:touch;
+  scrollbar-width:none}
+nav.topnav ul::-webkit-scrollbar{display:none}
+nav.topnav a{display:block; color:#c9dfe0; text-decoration:none; font-size:.83rem; padding:13px 10px; white-space:nowrap;
+  border-bottom:2px solid transparent; transition:color .2s, border-color .2s}
+nav.topnav a:hover{color:#fff; border-bottom-color:#12a594}
+section{scroll-margin-top:62px}
+.sec-line{font-size:1.02rem; font-weight:700; color:var(--teal-800); margin-bottom:8px}
+
+/* hero */
+.hero{padding:30px 0 26px; background:linear-gradient(135deg,var(--teal-950) 0%,var(--teal-800) 55%,var(--teal-600) 100%);
+  color:#fff; border-bottom:4px solid var(--teal-500); position:relative; overflow:hidden}
+.hero::after{content:""; position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(circle at 82% 12%,rgba(18,165,148,.3),transparent 55%)}
+.hero .wrap{position:relative; z-index:1; display:grid; grid-template-columns:1.55fr .9fr; gap:26px; align-items:center}
+@media(max-width:820px){.hero .wrap{grid-template-columns:1fr; gap:18px}}
+.hero .teamline{font-size:.79rem; color:#a9d3d6; letter-spacing:.2px}
+.hero .teamline b{color:#fff}
+.hero h1{font-size:clamp(2rem,5.4vw,3.1rem); margin:8px 0 0; letter-spacing:.3px}
+.hero h1 .en{font-size:.44em; font-weight:600; opacity:.8; letter-spacing:1.5px; display:inline-block; margin-inline-start:10px; direction:ltr}
+.hero .lead{color:#dcf0f1; font-size:clamp(.96rem,2.4vw,1.1rem); margin-top:10px; max-width:52ch; line-height:1.85}
+.hero .school{margin-top:10px; font-size:.8rem; color:#9ec8cc}
+.hero .cta{margin-top:16px; display:flex; gap:9px; flex-wrap:wrap; align-items:center}
+.hero .cta .btn-primary{background:#12a594; color:#04302c; box-shadow:0 4px 14px rgba(18,165,148,.4)}
+.hero .cta .btn-primary:hover{background:#0fa090}
+.hero .cta .hint{font-size:.76rem; color:#a9d3d6}
+.scorecard{background:rgba(255,255,255,.09); border:1px solid rgba(255,255,255,.24); border-radius:16px;
+  padding:16px 18px; text-align:center; backdrop-filter:blur(2px)}
+.scorecard .cap{font-size:.76rem; color:#b9dfe2; margin-bottom:2px}
+.scorecard .val{font-size:3.2rem; font-weight:800; line-height:1.05; direction:ltr; font-variant-numeric:tabular-nums; color:#7ee0c2}
+.scorecard .val.warn{color:#f5c56b} .scorecard .val.bad{color:#ff9a8f}
+.scorecard .st{font-size:.88rem; font-weight:700; color:#fff; margin-top:2px}
+.scorecard .of{font-size:.72rem; color:#a9d3d6; margin-top:4px}
+
+/* metrics */
+.metrics{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:11px 0}
+@media(max-width:640px){.metrics{grid-template-columns:1fr 1fr; gap:8px}
+  .metrics .metric.traffic{grid-column:1 / -1}}
+.metric{background:#f7fafb; border:1px solid var(--line); border-radius:11px; padding:9px 11px}
+.metric .k{font-size:.72rem; color:var(--slate-500); display:flex; justify-content:space-between; gap:6px}
+.metric .k .tg{color:#8fa6b0; direction:ltr; font-size:.7rem}
+.metric .v{font-size:1.28rem; font-weight:800; color:var(--teal-800); direction:ltr; font-variant-numeric:tabular-nums;
+  line-height:1.3; margin-top:1px; text-align:right}
+.metric .v.idle{color:#9db2ba}
+.metric .sub{font-size:.7rem; color:var(--slate-500); margin-top:1px}
+.metric.ok{border-color:#bfe0d4; background:#f2fbf7}
+.metric.ok .v{color:var(--ok)}
+.metric .share{height:7px; background:#e3ecef; border-radius:999px; margin-top:6px; overflow:hidden}
+.metric .share i{display:block; height:100%; width:0%; border-radius:999px; background:#c62828; transition:width .9s ease}
+.metric .share i.done{background:var(--teal-500)}
+.delta{display:inline-block; font-size:.7rem; font-weight:700; color:#0c7a58; background:#e3f4ee; border-radius:6px;
+  padding:1px 7px; margin-inline-start:6px}
+
+/* bands */
+.bands{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+.band{font-size:.75rem; border-radius:999px; padding:4px 12px; border:1px solid var(--line); color:var(--slate-500); background:#fff}
+.band b{font-weight:800}
+.band.ok{border-color:#bfe0d4; color:#0c7a58; background:#f2fbf7}
+.band.warn{border-color:#eedcb8; color:#8a5a08; background:#fdf6e8}
+.band.bad{border-color:#f0c9c9; color:#a51f1f; background:#fdeeee}
+
+/* challenge metrics */
+.mcards{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px}
+.mcard{background:#fff; border:1px solid var(--line); border-radius:13px; padding:14px 15px; border-top:3px solid var(--teal-500)}
+.mcard .big{font-size:1.32rem; font-weight:800; color:var(--teal-800); direction:ltr; line-height:1.2; text-align:right}
+.mcard .t{font-size:.85rem; color:var(--slate-700); margin-top:4px}
+.mcard .n{font-size:.72rem; color:var(--slate-500); margin-top:3px; direction:ltr; text-align:right}
+
+/* tools */
+.tools h3{font-size:.9rem; color:var(--teal-700); margin-bottom:8px}
+.chips{display:flex; flex-wrap:wrap; gap:7px}
+.chip-t{font-size:.8rem; background:#f1f6f7; border:1px solid var(--line); border-radius:8px; padding:4px 10px;
+  color:var(--slate-700); direction:ltr}
+
+/* team */
+.team-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px}
+.member{background:#fff; border:1px solid var(--line); border-radius:13px; padding:14px; display:flex; gap:11px; align-items:center}
+.member .ini{flex:0 0 auto; width:38px; height:38px; border-radius:11px; background:var(--teal-050); color:var(--teal-700);
+  border:1px solid #cfe4e4; display:grid; place-items:center; font-weight:800; font-size:1rem}
+.member .nm{font-size:.92rem; font-weight:700; color:var(--slate-900)}
+.member .en{font-size:.74rem; color:var(--slate-500); direction:ltr; text-align:right}
+.team-head{display:flex; gap:10px; flex-wrap:wrap; align-items:baseline; margin-bottom:10px}
+.team-head .id{font-size:1.3rem; font-weight:800; color:var(--teal-800); direction:ltr}
+
+@media(max-width:560px){
+  nav.topnav .brand{display:none}
+  nav.topnav .navin{padding:0 8px}
+  nav.topnav a{padding:12px 8px; font-size:.8rem}
+}
+
+.repbox{display:none; margin-top:12px; border:1px solid var(--line); border-radius:12px; padding:12px 13px; background:#fbfdfd}
+.repbox.show{display:block}
+.rep-head{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:9px}
+.rep-head b{font-size:.92rem; color:var(--teal-800)}
+.rep-actions{display:flex; align-items:center; gap:10px; flex-wrap:wrap}
+.rep-name{font-size:.74rem; color:var(--slate-500); direction:ltr; unicode-bidi:embed; font-family:ui-monospace,Menlo,Consolas,monospace}
+.btn-dl{background:var(--teal-700); color:#fff; padding:9px 15px; font-size:.88rem; box-shadow:0 3px 10px rgba(15,110,126,.24)}
+.btn-dl:hover{background:var(--teal-800)}
+.rep-pre{margin:0; max-height:198px; overflow:auto; direction:rtl; text-align:right; white-space:pre-wrap;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:.76rem; line-height:1.8;
+  background:#062b30; color:#d8ecec; border-radius:10px; padding:11px 13px; border:1px solid #0b3b41}
+.rep-note{margin-top:7px; font-size:.75rem; color:var(--slate-500)}
+@media(max-width:560px){
+  .rep-head{align-items:flex-start}
+  .rep-actions{width:100%; justify-content:space-between}
+  .btn-dl{flex:1; text-align:center}
+}
+
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <div class="navin">
+    <div class="brand">نبض <span>NabdNet</span></div>
+    <ul>
+      <li><a href="#problem">المشكلة</a></li>
+      <li><a href="#solution">الحل</a></li>
+      <li><a href="#network">الشبكة</a></li>
+      <li><a href="#challenge">التحدي</a></li>
+      <li><a href="#tools">الأدوات</a></li>
+      <li><a href="#sim">السميوليشن</a></li>
+      <li><a href="#sdg">الأهداف</a></li>
+      <li><a href="#team">الفريق</a></li>
+    </ul>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div>
+      <div class="teamline">فريق <b>406212</b> · كابستون الصف الثاني (Network) · 2026–2027</div>
+      <h1>نبض<span class="en">NabdNet</span></h1>
+      <p class="lead">نظام ذكي يراقب شبكة المستشفى، ويكتشف سبب البطء قبل أن يشتكي الطبيب، ويقترح الحل وينفذه بعد موافقة مهندس الـIT.</p>
+      <p class="school">مدرسة WE للتكنولوجيا التطبيقية (WE Applied Technology School)</p>
+      <div class="cta">
+        <button class="btn btn-primary" id="heroBtn" type="button">جرّب السيناريو</button>
+        <span class="hint">اضغط الزر وشاهد درجة صحة الشبكة تتغير.</span>
+      </div>
+    </div>
+    <div class="scorecard">
+      <div class="cap">درجة الصحة</div>
+      <div class="val" id="heroVal">96</div>
+      <div class="st" id="heroState">الشبكة سليمة</div>
+      <div class="of">من 100</div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- المشكلة -->
+  <section id="problem">
+    <div class="sec-head"><span class="sec-num">١</span><h2>المشكلة</h2></div>
+    <div class="card">
+      <p class="sec-line">البطء يظهر أولًا عند الطبيب، والسبب يظهر متأخرًا عند فريق الـIT.</p>
+      <p class="lead">عندما تتباطأ شبكة المستشفى يتأخر فتح ملفات المرضى وصور الأشعة، ولا يعرف أحد السبب ولا وقت بدايته. يعلم فريق الـIT بالمشكلة بعد أن يشتكي الموظفون، ثم يشخّصها يدويًا، ويدفع الطاقم الطبي والمريض ثمن هذا الوقت.</p>
+    </div>
+    <div class="grid g4" style="margin-top:12px">
+      <div class="card user"><h3>شبكة مستقرة وسريعة</h3><p>خدمات طبية رقمية لا تتوقف.</p></div>
+      <div class="card user"><h3>اكتشاف مبكر</h3><p>معرفة المشكلة قبل أن تتفاقم.</p></div>
+      <div class="card user"><h3>معرفة السبب</h3><p>شرح واضح لما حدث ولأي قسم.</p></div>
+      <div class="card user"><h3>إصلاح أسرع</h3><p>تقليل الوقت بين العطل والحل.</p></div>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <span class="lbl">جمع البيانات (الاستبيان)</span>
+      <p class="small" style="margin-bottom:11px">نتايج الاستبيان هتتحط هنا بعد ما البيانات تتجمع. الأرقام دي لسه فاضية عن قصد، ومفيش أي رقم تقديري مكانها.</p>
+      <div class="grid g3">
+        <div class="ph"><div class="k">عدد الردود</div><div class="v">—</div></div>
+        <div class="ph"><div class="k">صفتهم</div><div class="v">—</div></div>
+        <div class="ph"><div class="k">أهم النتائج</div><div class="v">—</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- الحل -->
+  <section id="solution">
+    <div class="sec-head"><span class="sec-num">٢</span><h2>الحل: نظام نبض</h2></div>
+    <div class="card">
+      <p class="sec-line">نظام واحد يراقب ويحلل ويقترح، ولا ينفذ إلا بعد موافقة بشرية.</p>
+      <p class="lead">نظام واحد يجمع مراقبة الشبكة، وتحليل المشكلات، والتنبؤ بها، واقتراح الحلول، بواجهة عربية سهلة وبدون أجهزة إضافية. لا ينفذ أي إجراء إلا بعد موافقة مهندس IT، ثم يعيد القياس ليتأكد أن المشكلة انتهت.</p>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <span class="lbl">مسار العمل</span>
+      <ol class="flow">
+        <li><span class="n">1</span>جمع البيانات</li>
+        <li><span class="n">2</span>مراقبة الشبكة</li>
+        <li><span class="n">3</span>اكتشاف المشكلة</li>
+        <li><span class="n">4</span>تحليل السبب</li>
+        <li><span class="n">5</span>اقتراح الحل</li>
+        <li class="approve"><span class="n">6</span>موافقة مهندس IT</li>
+        <li><span class="n">7</span>تنفيذ الحل</li>
+        <li><span class="n">8</span>اختبار الشبكة</li>
+      </ol>
+      <div class="bands">
+        <span class="band" id="bandOk"><b>80 فأكثر</b> سليمة</span>
+        <span class="band" id="bandWarn"><b>50 إلى 79</b> تحذير</span>
+        <span class="band" id="bandBad"><b>أقل من 50</b> خطر</span>
+      </div>
+      <p class="small" style="margin-top:8px">درجة صحة الشبكة تُحسب من 100، وتُعرض بالألوان دي لكل قسم.</p>
+    </div>
+    <div class="grid g2" style="margin-top:12px">
+      <div class="upg">
+        <span class="tagline">من اقتراح إلى إجراء</span>
+        <h3>الحلقة المغلقة</h3>
+        <p>اقتراح، موافقة، تنفيذ على السويتش، تحقق، وتراجع تلقائي لو الحالة ما رجعتش.</p>
+      </div>
+      <div class="upg">
+        <span class="tagline">تشخيص أدق</span>
+        <h3>سبب الجذر مش الأعراض</h3>
+        <p>دمج عدادات SNMP مع Syslog وزمن الاستجابة لكل قسم عشان يقول البورت والجهاز المسؤول.</p>
+      </div>
+      <div class="upg">
+        <span class="tagline">أمان على نفس المنصة</span>
+        <h3>كشف أمني مدمج</h3>
+        <p>كشف محاولة انتحال ARP أو جهاز غريب على الشبكة من نفس المنصة.</p>
+      </div>
+      <div class="upg">
+        <span class="tagline">قياس ومساءلة</span>
+        <h3>درجة صحة الشبكة وسجل تدقيق</h3>
+        <p>رقم من 0 لـ100 لكل قسم، وسجل مين وافق على أي إجراء وامتى.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- الشبكة -->
+  <section id="network">
+    <div class="sec-head"><span class="sec-num">٣</span><h2>شبكة المستشفى المحاكاة</h2></div>
+    <div class="card">
+      <p class="sec-line">تسعة أقسام، كل قسم في شبكة افتراضية منفصلة.</p>
+      <p class="lead">نصمم شبكة مستشفى متوسطة الحجم على Cisco Packet Tracer (محاكي شبكات من سيسكو)، ونقسمها إلى شبكات افتراضية (VLANs) ليراقب كل قسم على حدة.</p>
+    </div>
+    <div class="card" style="margin-top:12px">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>القسم</th><th>VLAN</th><th>عنوان الشبكة</th></tr></thead>
+          <tbody>
+            <tr><td>الإدارة<span class="en">Administration</span></td><td class="vlan">10</td><td class="sub">192.168.10.0/24</td></tr>
+            <tr><td>الاستقبال والطوارئ<span class="en">Reception &amp; Emergency</span></td><td class="vlan">20</td><td class="sub">192.168.20.0/24</td></tr>
+            <tr><td>الأشعة<span class="en">Radiology</span></td><td class="vlan">30</td><td class="sub">192.168.30.0/24</td></tr>
+            <tr><td>المعامل<span class="en">Laboratory</span></td><td class="vlan">40</td><td class="sub">192.168.40.0/24</td></tr>
+            <tr><td>العناية المركزة<span class="en">ICU</span></td><td class="vlan">50</td><td class="sub">192.168.50.0/24</td></tr>
+            <tr><td>الصيدلية<span class="en">Pharmacy</span></td><td class="vlan">60</td><td class="sub">192.168.60.0/24</td></tr>
+            <tr><td>السيرفرات<span class="en">Servers</span></td><td class="vlan">70</td><td class="sub">192.168.70.0/24</td></tr>
+            <tr><td>المرضى والزوار<span class="en">Patients &amp; Guests</span></td><td class="vlan">80</td><td class="sub">192.168.80.0/24</td></tr>
+            <tr><td>إدارة الشبكة<span class="en">IT Management</span></td><td class="vlan">99</td><td class="sub">192.168.99.0/24</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="grid g2" style="margin-top:12px">
+        <div>
+          <span class="lbl">الأجهزة</span>
+          <p class="small">راوتر واحد، سويتش مركزي Multilayer، 3 سويتشات وصول، سيرفر أو أكثر، من 10 إلى 15 جهاز كمبيوتر، ونقطة وصول Wi-Fi لشبكة المرضى والزوار.</p>
+        </div>
+        <div>
+          <span class="lbl">عزل شبكة الزوار</span>
+          <p class="small">شبكة المرضى والزوار معزولة عن الأجهزة الطبية، ويراقبها النظام ليكتشف الضغط قبل أن يؤثر على أولوية الخدمات الطبية.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- التحدي -->
+  <section id="challenge">
+    <div class="sec-head"><span class="sec-num">٤</span><h2>تحدي الكابستون</h2></div>
+    <div class="card">
+      <p class="sec-line">التحدي A: الزحمة والعدالة. ألا يستهلك جهاز واحد سرعة الشبكة كلها.</p>
+      <p class="lead">يعمل المشروع ضمن التحدي A: الزحمة والعدالة (Congestion &amp; Fairness)، أي ألا يستهلك جهاز واحد سرعة الشبكة كلها. هذه المتطلبات الرسمية للتحدي التي نقيس نجاحنا بها.</p>
+    </div>
+    <div class="mcards" style="margin-top:12px">
+      <div class="mcard">
+        <div class="big">≤ 02:00</div>
+        <div class="t">الاكتشاف خلال دقيقتين على الأكثر</div>
+        <div class="n">MTTD</div>
+      </div>
+      <div class="mcard">
+        <div class="big">≤ 10:00</div>
+        <div class="t">الإصلاح خلال 10 دقائق على الأكثر</div>
+        <div class="n">MTTR</div>
+      </div>
+      <div class="mcard">
+        <div class="big">−50%</div>
+        <div class="t">حركة المتسبب تنخفض 50% على الأقل</div>
+        <div class="n">Traffic share</div>
+      </div>
+      <div class="mcard">
+        <div class="big">4 / 5</div>
+        <div class="t">دقة الاكتشاف 4 من 5 حوادث، بدون إنذار كاذب</div>
+        <div class="n">Detection accuracy</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- الأدوات -->
+  <section id="tools">
+    <div class="sec-head"><span class="sec-num">٥</span><h2>الأدوات والتقنيات</h2></div>
+    <div class="card">
+      <p class="sec-line">أدوات الشبكات للبناء والقياس، وأدوات البرمجة للتحليل والواجهة.</p>
+      <div class="grid g2" style="margin-top:10px">
+        <div class="tools">
+          <h3>الشبكات</h3>
+          <div class="chips">
+            <span class="chip-t">Cisco Packet Tracer</span>
+            <span class="chip-t">VLANs</span>
+            <span class="chip-t">Trunking</span>
+            <span class="chip-t">Inter-VLAN Routing</span>
+            <span class="chip-t">DHCP</span>
+            <span class="chip-t">ACLs</span>
+            <span class="chip-t">QoS</span>
+            <span class="chip-t">SNMP</span>
+            <span class="chip-t">Syslog</span>
+            <span class="chip-t">SSH</span>
+            <span class="chip-t">ICMP</span>
+          </div>
+        </div>
+        <div class="tools">
+          <h3>البرمجة والتحليل</h3>
+          <div class="chips">
+            <span class="chip-t">Python</span>
+            <span class="chip-t">Flask</span>
+            <span class="chip-t">SQLite</span>
+            <span class="chip-t">Pandas</span>
+            <span class="chip-t">scikit-learn</span>
+            <span class="chip-t">Chart.js</span>
+            <span class="chip-t">HTML / CSS / JavaScript</span>
+            <span class="chip-t">VS Code</span>
+            <span class="chip-t">GitHub</span>
+            <span class="chip-t">Wireshark</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. السميوليشن -->
+  <section id="sim">
+    <div class="sec-head"><span class="sec-num">٦</span><h2>السميوليشن</h2></div>
+    <p class="sec-line" style="margin-bottom:4px">سيناريو واحد كامل، من أول ما الزحمة تظهر لحد التنفيذ والتحقق.</p>
+    <p class="small" style="margin-bottom:11px">جهاز واحد في قسم الأشعة ياخد سرعة اللينك. النظام يقيس، يكتشف، يحدد السبب، ويقترح. مفيش إجراء بيتنفذ قبل موافقة المهندس.</p>
+
+    <div class="sim">
+      <div class="sim-bar">
+        <div class="state-chip" id="stateChip"><span class="dot"></span><span id="stateText">الشبكة مستقرة</span></div>
+        <div class="gauge">
+          <div class="num" id="healthNum">96</div>
+          <div class="cap">درجة صحة الشبكة<br>من 0 لـ100</div>
+        </div>
+        <div class="sim-actions">
+          <button class="btn btn-primary" id="runBtn" type="button">شغّل سيناريو العطل</button>
+          <button class="btn btn-ghost" id="resetBtn" type="button" disabled>إعادة</button>
+        </div>
+      </div>
+      <div class="hbar"><i id="healthBar"></i></div>
+      <div class="metrics">
+        <div class="metric" id="mttdCard">
+          <div class="k"><span>الاكتشاف · MTTD</span><span class="tg">≤ 02:00</span></div>
+          <div class="v idle" id="mttdVal">00:00</div>
+          <div class="sub">من لحظة ظهور العطل</div>
+        </div>
+        <div class="metric" id="mttrCard">
+          <div class="k"><span>الإصلاح · MTTR</span><span class="tg">≤ 10:00</span></div>
+          <div class="v idle" id="mttrVal">00:00</div>
+          <div class="sub">من الاكتشاف لحد التحقق</div>
+        </div>
+        <div class="metric traffic" id="trafficCard">
+          <div class="k"><span>حركة الجهاز المتسبب</span><span class="tg">من سرعة لينك الأشعة</span></div>
+          <div class="v idle" id="trafficVal"><span id="trafficNum">0%</span><span class="delta" id="trafficDelta" style="display:none"></span></div>
+          <div class="share"><i id="trafficBar"></i></div>
+          <div class="sub" id="trafficSub">بيتحسب من عدادات السويتش</div>
+        </div>
+      </div>
+      <div class="alertbox" id="alertBox">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3 2 21h20L12 3Z" stroke="#c62828" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M12 9v5M12 17.5v.5" stroke="#c62828" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <span>تنبيه: بطء في قسم الأشعة — درجة الصحة نزلت</span>
+      </div>
+
+      <div class="sim-grid">
+        <div class="topology" id="topoWrap">
+          <svg viewBox="0 0 760 520" role="img" aria-label="مخطط شبكة المستشفى: سويتش كور وتسعة أقسام">
+            <g id="links">
+              <path class="link" id="lk-admin" d="M380 74 C 380 110, 130 100, 130 136"/>
+              <path class="link" id="lk-er"    d="M380 74 L 380 136"/>
+              <path class="link" id="lk-rad"   d="M380 74 C 380 110, 630 100, 630 136"/>
+              <path class="link" id="lk-lab"   d="M380 74 C 380 190, 130 190, 130 272"/>
+              <path class="link" id="lk-icu"   d="M380 74 L 380 272"/>
+              <path class="link" id="lk-pharm" d="M380 74 C 380 190, 630 190, 630 272"/>
+              <path class="link" id="lk-srv"   d="M380 74 C 380 280, 130 280, 130 404"/>
+              <path class="link" id="lk-guest" d="M380 74 L 380 404"/>
+              <path class="link" id="lk-it"    d="M380 74 C 380 280, 630 280, 630 404"/>
+              <path class="link" id="lk-ghost" d="M630 182 L 630 204" style="display:none"/>
+            </g>
+
+            <g class="node core" id="n-core">
+              <rect x="275" y="26" width="210" height="48" rx="11"/>
+              <text x="380" y="46" text-anchor="middle">Core Multilayer Switch</text>
+              <text class="sub" x="380" y="62" text-anchor="middle">VLAN Trunk · Inter-VLAN Routing</text>
+            </g>
+
+            <g class="node" id="n-admin">
+              <rect x="40" y="136" width="180" height="46" rx="10"/>
+              <text x="130" y="156" text-anchor="middle">الإدارة</text>
+              <text class="sub" x="130" y="171" text-anchor="middle">VLAN 10 · .10.0/24</text>
+            </g>
+            <g class="node" id="n-er">
+              <rect x="290" y="136" width="180" height="46" rx="10"/>
+              <text x="380" y="156" text-anchor="middle">الاستقبال والطوارئ</text>
+              <text class="sub" x="380" y="171" text-anchor="middle">VLAN 20 · .20.0/24</text>
+            </g>
+            <g class="node" id="n-rad">
+              <rect x="540" y="136" width="180" height="46" rx="10"/>
+              <text x="630" y="156" text-anchor="middle">الأشعة</text>
+              <text class="sub" id="rad-sub" x="630" y="171" text-anchor="middle">VLAN 30 · .30.0/24</text>
+            </g>
+
+            <g class="node" id="n-lab">
+              <rect x="40" y="272" width="180" height="46" rx="10"/>
+              <text x="130" y="292" text-anchor="middle">المعمل</text>
+              <text class="sub" x="130" y="307" text-anchor="middle">VLAN 40 · .40.0/24</text>
+            </g>
+            <g class="node" id="n-icu">
+              <rect x="290" y="272" width="180" height="46" rx="10"/>
+              <text x="380" y="292" text-anchor="middle">العناية المركزة</text>
+              <text class="sub" x="380" y="307" text-anchor="middle">VLAN 50 · .50.0/24</text>
+            </g>
+            <g class="node" id="n-pharm">
+              <rect x="540" y="272" width="180" height="46" rx="10"/>
+              <text x="630" y="292" text-anchor="middle">الصيدلية</text>
+              <text class="sub" x="630" y="307" text-anchor="middle">VLAN 60 · .60.0/24</text>
+            </g>
+
+            <g class="node" id="n-srv">
+              <rect x="40" y="404" width="180" height="46" rx="10"/>
+              <text x="130" y="424" text-anchor="middle">السيرفرات</text>
+              <text class="sub" x="130" y="439" text-anchor="middle">VLAN 70 · .70.0/24</text>
+            </g>
+            <g class="node" id="n-guest">
+              <rect x="290" y="404" width="180" height="46" rx="10"/>
+              <text x="380" y="424" text-anchor="middle">المرضى والزوار</text>
+              <text class="sub" x="380" y="439" text-anchor="middle">VLAN 80 · .80.0/24</text>
+            </g>
+            <g class="node" id="n-it">
+              <rect x="540" y="404" width="180" height="46" rx="10"/>
+              <text x="630" y="424" text-anchor="middle">إدارة الشبكة</text>
+              <text class="sub" x="630" y="439" text-anchor="middle">VLAN 99 · .99.0/24</text>
+            </g>
+
+            <g class="node ghost" id="n-ghost" style="display:none">
+              <rect x="552" y="204" width="156" height="42" rx="9"/>
+              <text x="630" y="221" text-anchor="middle">جهاز غير معروف</text>
+              <text class="sub" x="630" y="237" text-anchor="middle" style="fill:#c62828">البورت 12 · MAC غريب</text>
+            </g>
+
+          </svg>
+          <p class="topo-hint">اسحب المخطط يمين وشمال لو الشاشة صغيرة.</p>
+        </div>
+
+        <div class="log-panel">
+          <div class="log-head"><b>سجل الأحداث</b><span id="clock">00:00</span></div>
+          <div class="log" id="log" aria-live="polite">
+            <div class="row"><span class="t">00:00</span><span class="ok">النظام جاهز — الشبكة مستقرة، درجة الصحة 96.</span></div>
+          </div>
+          <div class="steps" id="steps">
+            <span class="step" data-s="0">جمع البيانات</span>
+            <span class="step" data-s="1">مراقبة</span>
+            <span class="step" data-s="2">اكتشاف</span>
+            <span class="step" data-s="3">تحليل السبب</span>
+            <span class="step" data-s="4">اقتراح</span>
+            <span class="step" data-s="5">موافقة</span>
+            <span class="step" data-s="6">تنفيذ</span>
+            <span class="step" data-s="7">تحقق</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel bad-p" id="panelRoot">
+        <h4>سبب الجذر</h4>
+        <p>البورت 12 في سويتش الأشعة بيبعت أخطاء، والترافيك جاي من جهاز غير معروف على نفس البورت.</p>
+        <div class="reason">الدليل: عدادات SNMP على البورت 12 (أخطاء متزايدة) + سجلات Syslog + زمن استجابة قسم الأشعة.</div>
+      </div>
+
+      <div class="panel" id="panelProp">
+        <h4>الاقتراح</h4>
+        <p>تطبيق QoS على قسم الأشعة، وعزل الجهاز غير المعروف على البورت 12.</p>
+        <div class="reason">سبب الاقتراح: QoS بيرجّع أولوية صور الأشعة والملفات الطبية، والعزل بيقطع مصدر الترافيك الغريب من غير ما يوقف باقي القسم.</div>
+        <div style="margin-top:11px; display:flex; gap:9px; align-items:center; flex-wrap:wrap">
+          <button class="btn btn-approve" id="approveBtn" type="button" disabled>موافقة المهندس</button>
+          <span class="small" id="approveHint">مفيش أي إجراء هيتنفذ قبل ما تدوس موافقة.</span>
+        </div>
+      </div>
+
+      <div class="audit" id="auditLine"></div>
+
+      <div class="repbox" id="repBox">
+        <div class="rep-head">
+          <b>تقرير الحادثة</b>
+          <div class="rep-actions">
+            <span class="rep-name" id="repName"></span>
+            <button class="btn btn-dl" id="dlBtn" type="button">تحميل تقرير الحادثة</button>
+          </div>
+        </div>
+        <pre class="rep-pre" id="repPre" tabindex="0"></pre>
+        <div class="rep-note">التقرير كامل جوه الصندوق، اسكرول جواه تشوف باقي السطور. الملف نصي UTF-8 وبيفتح في Notepad على ويندوز وعلى الموبايل.</div>
+      </div>
+    </div>
+  </section>
+
+
+  <!-- الأهداف -->
+  <section id="sdg">
+    <div class="sec-head"><span class="sec-num">٧</span><h2>أهداف التنمية المستدامة</h2></div>
+    <p class="sec-line" style="margin-bottom:11px">ثلاثة أهداف، ولكل هدف أثر مباشر في المشروع.</p>
+    <div class="grid g3">
+      <div class="sdg"><b>SDG 3 · الصحة الجيدة والرفاه</b><span>شبكة أكثر استقرارًا تعني تأخرًا أقل في الخدمات الطبية.</span></div>
+      <div class="sdg"><b>SDG 9 · الصناعة والابتكار والبنية التحتية</b><span>نظام تقني يحسّن البنية الرقمية للمستشفى.</span></div>
+      <div class="sdg"><b>SDG 8 · العمل اللائق ونمو الاقتصاد</b><span>تقليل الوقت الضائع وتكاليف توقف الشبكة.</span></div>
+    </div>
+  </section>
+
+  <!-- الفريق -->
+  <section id="team">
+    <div class="sec-head"><span class="sec-num">٨</span><h2>الفريق</h2></div>
+    <div class="card">
+      <div class="team-head">
+        <span class="id">406212</span>
+        <span class="small">كابستون الصف الثاني (Network) · 2026–2027</span>
+      </div>
+      <p class="small" style="margin-bottom:12px">مدرسة WE للتكنولوجيا التطبيقية (WE Applied Technology School)</p>
+      <div class="team-grid">
+        <div class="member"><div class="ini">س</div><div><div class="nm">السيد أحمد عمارة</div><div class="en">Elsayed Ahmed Omara</div></div></div>
+        <div class="member"><div class="ini">ع</div><div><div class="nm">عبدالرحمن صقر</div><div class="en">Abdelrahman Sakr</div></div></div>
+        <div class="member"><div class="ini">م</div><div><div class="nm">مصطفى سامح جاد</div><div class="en">Mostafa Sameh Gad</div></div></div>
+        <div class="member"><div class="ini">س</div><div><div class="nm">سلمى صبري</div><div class="en">Salma Sabry</div></div></div>
+        <div class="member"><div class="ini">ف</div><div><div class="nm">فاطمة محمود</div><div class="en">Fatma Mahmoud</div></div></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="bot">
+  <div class="wrap">
+    <div class="small" style="color:#cfe3e4; font-size:.84rem; max-width:62ch">
+      النظام يعمل على شبكة محاكاة ببيانات وهمية، ولا يقرأ أي بيانات للمرضى.
+    </div>
+    <div class="small" style="text-align:left">
+      نبض نت · NabdNet<br>فريق 406212 · كابستون الصف الثاني (Network) 2026–2027
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  var runBtn=$('runBtn'), resetBtn=$('resetBtn'), approveBtn=$('approveBtn'), approveHint=$('approveHint'),
+      logEl=$('log'), clockEl=$('clock'), healthNum=$('healthNum'), healthBar=$('healthBar'),
+      stateChip=$('stateChip'), stateText=$('stateText'), alertBox=$('alertBox'),
+      panelRoot=$('panelRoot'), panelProp=$('panelProp'), auditLine=$('auditLine'),
+      radNode=$('n-rad'), radSub=$('rad-sub'), ghostNode=$('n-ghost'),
+      lkRad=$('lk-rad'), lkGhost=$('lk-ghost'),
+      heroVal=$('heroVal'), heroState=$('heroState'), heroBtn=$('heroBtn'),
+      mttdVal=$('mttdVal'), mttrVal=$('mttrVal'), mttdCard=$('mttdCard'), mttrCard=$('mttrCard'),
+      trafficVal=$('trafficVal'), trafficBar=$('trafficBar'), trafficDelta=$('trafficDelta'), trafficSub=$('trafficSub'),
+      bandOk=$('bandOk'), bandWarn=$('bandWarn'), bandBad=$('bandBad'),
+      repBox=$('repBox'), repPre=$('repPre'), repName=$('repName'), dlBtn=$('dlBtn'),
+      steps=$('steps').getElementsByTagName('span');
+
+  var timers=[], t0=0, ticker=null, phase='idle', approved=false,
+      faultT=null, detectT=null, fixT=null, mttdMs=0, mttrMs=0, traffic=0,
+      runStamp='', runDateText='', incidentId='', approvalStamp='', reportText='', reportName='';
+
+  function clearTimers(){ for(var i=0;i<timers.length;i++){clearTimeout(timers[i]);} timers=[];
+    if(ticker){clearInterval(ticker); ticker=null;} }
+  function later(ms,fn){ timers.push(setTimeout(fn,ms)); }
+  function pad(n){ return (n<10?'0':'')+n; }
+  function mmss(ms){ var s=Math.floor(ms/1000); return pad(Math.floor(s/60))+':'+pad(s%60); }
+  function elapsed(){ return mmss(Date.now()-t0); }
+  function log(text,cls){
+    var row=document.createElement('div'); row.className='row';
+    var t=document.createElement('span'); t.className='t'; t.textContent=elapsed();
+    var m=document.createElement('span'); if(cls){m.className=cls;} m.textContent=text;
+    row.appendChild(t); row.appendChild(m); logEl.appendChild(row); logEl.scrollTop=logEl.scrollHeight;
+  }
+  function band(v){ return v<50?'bad':(v<80?'warn':'ok'); }
+  function setHealth(v){
+    var b=band(v);
+    healthNum.textContent=String(v);
+    healthBar.style.width=v+'%';
+    healthNum.className='num'+(b==='ok'?'':' '+b);
+    healthBar.className=(b==='ok'?'':b);
+    heroVal.textContent=String(v);
+    heroVal.className='val'+(b==='ok'?'':' '+b);
+    heroState.textContent = b==='ok' ? 'الشبكة سليمة' : (b==='warn' ? 'الشبكة في تحذير' : 'الشبكة في خطر');
+    var act = b==='ok'?bandOk:(b==='warn'?bandWarn:bandBad);
+    [bandOk,bandWarn,bandBad].forEach(function(el){ el.style.boxShadow = el===act ? '0 0 0 2px currentColor' : 'none'; });
+  }
+  function setState(txt,cls){ stateText.textContent=txt; stateChip.className='state-chip'+(cls?' '+cls:''); }
+  function step(i,st){ if(i<0||i>=steps.length) return; steps[i].className='step'+(st?' '+st:''); }
+  function setTraffic(pct, done){
+    traffic=pct;
+    document.getElementById('trafficNum').textContent = pct+'%';
+    trafficBar.style.width=pct+'%';
+    trafficBar.className = done ? 'done' : '';
+    trafficVal.className='v'+(pct===0?' idle':'');
+  }
+  function tick(){
+    var now=Date.now();
+    if(faultT && !detectT){ mttdMs=now-faultT; mttdVal.textContent=mmss(mttdMs); }
+    if(detectT && !fixT){ mttrMs=now-detectT; mttrVal.textContent=mmss(mttrMs); }
+  }
+  function buildReport(){
+    var L=[];
+    L.push('تقرير حادثة · نبض نت NabdNet');
+    L.push('فريق 406212 · كابستون الصف الثاني (Network) 2026–2027');
+    L.push('');
+    L.push('معرف الحادثة: '+incidentId);
+    L.push('التاريخ والوقت: '+runDateText);
+    L.push('القسم: الأشعة (VLAN 30)');
+    L.push('الجهاز والمنفذ: البورت 12 في سويتش الأشعة، وجهاز غير معروف على نفس البورت');
+    L.push('');
+    L.push('المشكلة كما ظهرت للمهندس');
+    L.push('بطء في قسم الأشعة: زمن استجابة وصل 480ms، وجهاز واحد بياخد 82% من لينك الأشعة، وأخطاء متزايدة على البورت 12.');
+    L.push('زمن الاكتشاف MTTD: '+mmss(mttdMs)+' من ظهور العطل، والهدف دقيقتين. النتيجة: '+(mttdMs<=120000?'محقق':'متجاوز')+'.');
+    L.push('');
+    L.push('سبب الجذر');
+    L.push('البورت 12 في سويتش الأشعة بيبعت أخطاء، والترافيك جاي من جهاز غير معروف على نفس البورت.');
+    L.push('');
+    L.push('الدليل');
+    L.push('- عدادات SNMP على البورت 12: أخطاء متزايدة أثناء العطل.');
+    L.push('- سجلات Syslog: تكرار أخطاء البورت 12 في نفس التوقيت.');
+    L.push('- زمن استجابة الأشعة (VLAN 30): 480ms وقت الاكتشاف، مقابل 18ms قبل العطل.');
+    L.push('');
+    L.push('الاقتراح');
+    L.push('تطبيق QoS على قسم الأشعة، وعزل الجهاز غير المعروف على البورت 12.');
+    L.push('سبب الاقتراح: QoS بيرجّع أولوية صور الأشعة والملفات الطبية، والعزل بيقطع مصدر الترافيك الغريب من غير ما يوقف باقي القسم.');
+    L.push('');
+    L.push('الموافقة');
+    L.push('وافق مهندس IT الساعة '+approvalStamp+'. مفيش أي إجراء اتنفذ قبل الموافقة.');
+    L.push('');
+    L.push('خطوات التنفيذ');
+    L.push('1. تطبيق QoS على قسم الأشعة، أولوية لصور الأشعة والملفات الطبية.');
+    L.push('2. عزل الجهاز غير المعروف على البورت 12.');
+    L.push('');
+    L.push('التحقق ونتيجته');
+    L.push('زمن استجابة الأشعة نزل لـ22ms، ودرجة صحة الشبكة رجعت 96. فحص التراجع التلقائي: الحالة طبيعية، مفيش حاجة للتراجع.');
+    L.push('زمن الإصلاح MTTR: '+mmss(mttrMs)+' من الاكتشاف، والهدف 10 دقائق. النتيجة: '+(mttrMs<=600000?'محقق':'متجاوز')+'.');
+    L.push('');
+    L.push('درجة الصحة: قبل 68، بعد 96.');
+    L.push('حركة الجهاز المتسبب: قبل 82% من لينك الأشعة، بعد 30% (انخفاض 63%).');
+    L.push('');
+    L.push('بيانات محاكاة، ولا تحتوي أي بيانات مرضى.');
+    return L.join('\n');
+  }
+  function showReport(){
+    reportText=buildReport();
+    reportName='nabdnet-incident-'+runStamp+'.txt';
+    repPre.textContent=reportText;
+    repName.textContent=reportName;
+    repBox.className='repbox show';
+  }
+  function downloadReport(){
+    if(!reportText) return;
+    var blob=new Blob(['\uFEFF'+reportText.replace(/\n/g,'\r\n')],{type:'text/plain;charset=utf-8'});
+    var url=URL.createObjectURL(blob);
+    var a=document.createElement('a');
+    a.href=url; a.download=reportName;
+    document.body.appendChild(a); a.click();
+    setTimeout(function(){ if(a.parentNode){a.parentNode.removeChild(a);} URL.revokeObjectURL(url); },1500);
+  }
+
+  function resetAll(){
+    clearTimers();
+    phase='idle'; approved=false; faultT=null; detectT=null; fixT=null; mttdMs=0; mttrMs=0; traffic=0;
+    logEl.innerHTML='';
+    var row=document.createElement('div'); row.className='row';
+    var t=document.createElement('span'); t.className='t'; t.textContent='00:00';
+    var m=document.createElement('span'); m.className='ok';
+    m.textContent='النظام جاهز. الشبكة سليمة، درجة الصحة 96.';
+    row.appendChild(t); row.appendChild(m); logEl.appendChild(row);
+    clockEl.textContent='00:00';
+    setHealth(96); setState('الشبكة سليمة','');
+    alertBox.className='alertbox';
+    panelRoot.className='panel bad-p'; panelProp.className='panel';
+    auditLine.className='audit'; auditLine.innerHTML='';
+    radNode.className='node'; radSub.textContent='VLAN 30 · .30.0/24';
+    ghostNode.style.display='none'; lkGhost.style.display='none'; lkRad.className='link';
+    for(var i=0;i<steps.length;i++){ steps[i].className='step'; }
+    runBtn.disabled=false; runBtn.textContent='شغّل سيناريو العطل';
+    resetBtn.disabled=true; approveBtn.disabled=true;
+    approveBtn.className='btn btn-approve'; approveBtn.textContent='موافقة المهندس';
+    approveHint.textContent='مفيش أي إجراء هيتنفذ قبل ما تدوس موافقة.';
+    mttdVal.textContent='00:00'; mttrVal.textContent='00:00';
+    mttdVal.className='v idle'; mttrVal.className='v idle';
+    mttdCard.className='metric'; mttrCard.className='metric';
+    setTraffic(0,false); trafficDelta.style.display='none';
+    trafficVal.className='v idle';
+    trafficSub.textContent='بيتحسب من عدادات السويتش';
+    repBox.className='repbox'; repPre.textContent=''; repName.textContent='';
+    reportText=''; reportName=''; runStamp=''; runDateText=''; incidentId=''; approvalStamp='';
+  }
+
+  function start(){
+    if(phase==='running'||phase==='waiting') return;
+    resetAll(); phase='running'; t0=Date.now();
+    var rd=new Date();
+    runStamp=rd.getFullYear()+'-'+pad(rd.getMonth()+1)+'-'+pad(rd.getDate())+'-'+pad(rd.getHours())+pad(rd.getMinutes());
+    runDateText=rd.getFullYear()+'-'+pad(rd.getMonth()+1)+'-'+pad(rd.getDate())+' '+pad(rd.getHours())+':'+pad(rd.getMinutes());
+    incidentId='NBD-'+runStamp;
+    runBtn.disabled=true; runBtn.textContent='السيناريو شغّال…'; resetBtn.disabled=false;
+    ticker=setInterval(function(){ clockEl.textContent=elapsed(); tick(); },250);
+
+    later(150,function(){ step(0,'done'); step(1,'on');
+      log('جمع البيانات: SNMP polling لكل الأقسام، 9 أقسام و24 جهاز.','ok'); });
+    later(1100,function(){ log('مراقبة: زمن استجابة الأشعة 18ms. طبيعي.','muted'); });
+    later(2200,function(){
+      step(1,'done'); step(2,'on');
+      faultT=Date.now();
+      setTraffic(82,false);
+      trafficSub.textContent='جهاز واحد بياخد 82% من لينك الأشعة';
+      log('ارتفاع زمن الاستجابة في الأشعة: 140ms. جهاز واحد بياخد 82% من اللينك.','warn');
+      setHealth(92); setState('ارتفاع في زمن الاستجابة','warn');
+    });
+    later(2900,function(){ log('الأشعة: 260ms، وأخطاء متزايدة على البورت 12.','warn'); setHealth(86); });
+    later(3600,function(){
+      setHealth(78); alertBox.className='alertbox show';
+      setState('تحذير: بطء في الأشعة','warn');
+      log('تنبيه: بطء في الأشعة، درجة الصحة 78.','warn');
+    });
+    later(4300,function(){
+      detectT=Date.now(); mttdMs=detectT-faultT;
+      mttdVal.textContent=mmss(mttdMs); mttdVal.className='v'; mttdCard.className='metric ok';
+      step(2,'done'); step(3,'on');
+      log('اكتشاف المشكلة: القسم المتأثر هو الأشعة، VLAN 30. زمن الاكتشاف '+mmss(mttdMs)+'.','bad');
+      setHealth(72); radNode.className='node bad'; lkRad.className='link hot';
+      radSub.textContent='زمن الاستجابة 480ms';
+    });
+    later(5300,function(){
+      ghostNode.style.display=''; lkGhost.style.display='';
+      log('تحليل السبب: البورت 12 في سويتش الأشعة عليه جهاز غير معروف.','bad');
+      setHealth(68);
+    });
+    later(6100,function(){
+      step(3,'done'); step(4,'on'); panelRoot.className='panel bad-p show';
+      log('سبب الجذر: البورت 12 والجهاز اللي عليه.','warn');
+    });
+    later(6900,function(){
+      step(4,'done'); step(5,'on'); panelProp.className='panel show';
+      log('الاقتراح: تطبيق QoS وعزل الجهاز. بانتظار موافقة المهندس.','warn');
+      approveBtn.disabled=false; approveBtn.className='btn btn-approve attn';
+      approveHint.textContent='الإجراء واقف هنا لحد موافقتك.';
+      phase='waiting';
+    });
+  }
+
+  function approve(){
+    if(phase!=='waiting'||approved) return;
+    approved=true; phase='running';
+    approveBtn.disabled=true; approveBtn.className='btn btn-approve'; approveBtn.textContent='تمت الموافقة ✓';
+    approveHint.textContent='الموافقة اتسجلت. النظام بينفذ وبيتحقق.';
+    var d=new Date(), stamp=pad(d.getHours())+':'+pad(d.getMinutes())+':'+pad(d.getSeconds());
+    approvalStamp=stamp;
+    step(5,'done'); step(6,'on');
+    log('موافقة المهندس. اتسجلت الساعة '+stamp+'.','ok');
+
+    later(1300,function(){ log('تنفيذ: تطبيق QoS على قسم الأشعة، أولوية لصور الأشعة والملفات.','ok'); });
+    later(2700,function(){
+      log('تنفيذ: عزل الجهاز غير المعروف على البورت 12.','ok');
+      setTraffic(30,true);
+      trafficDelta.textContent='−63%'; trafficDelta.style.display='';
+      trafficSub.textContent='حركة الجهاز نزلت من 82% لـ30% من اللينك';
+    });
+    later(3500,function(){
+      ghostNode.style.display='none'; lkGhost.style.display='none';
+      log('تحقق: زمن استجابة الأشعة 40ms، بيتحسن.','ok');
+      setHealth(84); radNode.className='node warn'; lkRad.className='link';
+      radSub.textContent='زمن الاستجابة 40ms';
+    });
+    later(4800,function(){ setHealth(92); log('تحقق: 22ms. الحالة رجعت طبيعية.','ok'); });
+    later(5900,function(){
+      fixT=Date.now(); mttrMs=fixT-detectT;
+      mttrVal.textContent=mmss(mttrMs); mttrVal.className='v'; mttrCard.className='metric ok';
+      step(6,'done'); step(7,'on');
+      setHealth(96); radNode.className='node'; radSub.textContent='VLAN 30 · .30.0/24';
+      alertBox.className='alertbox'; setState('الشبكة سليمة','');
+      log('درجة صحة الشبكة رجعت 96. الأشعة رجعت طبيعية.','ok');
+    });
+    later(6700,function(){
+      step(7,'done');
+      log('فحص التراجع التلقائي: الحالة رجعت طبيعية، مفيش حاجة للتراجع.','muted');
+    });
+    later(7400,function(){
+      auditLine.className='audit show';
+      auditLine.innerHTML='<b>سجل التدقيق:</b> وافق مهندس IT الساعة <span class="mono">'+stamp+'</span> '+
+        'على تطبيق QoS وعزل البورت 12 في قسم الأشعة. النتيجة: درجة الصحة 68 ← 96، '+
+        'وزمن الاكتشاف <span class="mono">'+mmss(mttdMs)+'</span>، وزمن الإصلاح <span class="mono">'+mmss(mttrMs)+'</span>.';
+      phase='done'; runBtn.disabled=false; runBtn.textContent='شغّل السيناريو تاني';
+      log('السيناريو خلص. تقدر تشغّله تاني بزرار الإعادة.','muted');
+      showReport();
+    });
+  }
+
+  runBtn.addEventListener('click', start);
+  resetBtn.addEventListener('click', function(){ resetAll(); });
+  approveBtn.addEventListener('click', approve);
+  dlBtn.addEventListener('click', downloadReport);
+  heroBtn.addEventListener('click', function(){
+    if(phase==='running'||phase==='waiting'){ document.getElementById('sim').scrollIntoView({behavior:'smooth',block:'start'}); return; }
+    document.getElementById('sim').scrollIntoView({behavior:'smooth',block:'start'});
+    setTimeout(start, 450);
+  });
+
+  // nav active state
+  var links=[].slice.call(document.querySelectorAll('nav.topnav a'));
+  var secs=links.map(function(a){ return document.querySelector(a.getAttribute('href')); });
+  function onScroll(){
+    var y=window.pageYOffset+90, idx=-1;
+    for(var i=0;i<secs.length;i++){ if(secs[i] && secs[i].offsetTop<=y){ idx=i; } }
+    links.forEach(function(a,i){
+      a.style.color = i===idx ? '#fff' : '';
+      a.style.borderBottomColor = i===idx ? '#12a594' : '';
+    });
+  }
+  window.addEventListener('scroll', onScroll, {passive:true});
+  onScroll();
+
+  resetAll();
+})();
+
+</script>
+</body>
+</html>
